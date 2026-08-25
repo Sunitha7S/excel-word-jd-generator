@@ -1,0 +1,8 @@
+Key,Value,Notes
+TemplatePath,..\templates\Demo_JD_Template.docx,"Relative to this workbook's folder. The workbook lives in data\, so the template is one level up."
+OutputFolder,..\output,Created automatically if it does not exist. An absolute path such as C:\JDs also works.
+LogFolder,..\output\logs,One log file per run, plus perf_log.csv.
+FileNameFormat,{level}_{title}_JD,Placeholders: {title} {level} {department} {family}
+MinLeadParagraphs,3,A category heading must share a page with this many of its own paragraphs (itself plus two bullets).
+OverflowStartsNewPage,TRUE,"Categories beyond the template's shipped grid rows begin on a new page. Set FALSE to let responsibilities flow continuously."
+ShowWord,TRUE,Show the Word window while generating a single JD from the button. Batch runs are always hidden.
