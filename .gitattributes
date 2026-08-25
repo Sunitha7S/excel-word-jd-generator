@@ -1,0 +1,24 @@
+# VBA source files are consumed by Excel's VBComponents.Import, which parses the
+# header of a .cls file to decide whether it is building a class module or a
+# standard module. With LF-only line endings it does not recognise that header,
+# imports the class as a standard module, and the whole project stops compiling.
+# These two lines are therefore functional, not cosmetic.
+*.bas text eol=crlf
+*.cls text eol=crlf
+
+# PowerShell is happy either way, but keeping the Windows-side tooling
+# consistent avoids diffs that are nothing but line endings.
+*.ps1 text eol=crlf
+
+# Documentation and data stay platform-neutral.
+*.md   text
+*.csv  text
+*.json text
+
+# Office documents are binary: never let Git "fix" them.
+*.docx binary
+*.dotx binary
+*.xlsm binary
+*.xlsx binary
+*.pdf  binary
+*.png  binary
