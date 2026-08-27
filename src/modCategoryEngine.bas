@@ -318,11 +318,18 @@ End Sub
 '------------------------------------------------------------------------------
 ' Blank an unused slot without destroying it.
 '
-' Emptying the text is not enough. The surviving paragraph keeps whatever list
-' formatting it had and renders as a lone bullet in the middle of white space -
-' the "stray bullet" defect. The paragraph is therefore stripped of numbering
-' and returned to the category heading style, which also keeps the cell
-' recognisable as a slot for the next pass.
+' Emptying the text is not enough, twice over.
+'
+' The surviving paragraph keeps whatever list formatting it had and renders as a
+' lone bullet in the middle of white space - the "stray bullet" defect. And it
+' keeps the category heading style, which in this template carries the panel's
+' wash and its brand-coloured top bar: the unused half of the last row would
+' print as an empty box with a lid on it.
+'
+' So the paragraph is stripped of numbering AND moved to the blank-slot style,
+' which has no decoration of any kind. The cell stops being recognisable as a
+' slot at that point, which is harmless: slot detection has already run, and an
+' empty slot has no heading to strand and no bullets to keep it with.
 '------------------------------------------------------------------------------
 Public Sub ClearSlot(ByVal doc As Object, ByVal cel As Object)
     Dim rng As Object
@@ -331,7 +338,7 @@ Public Sub ClearSlot(ByVal doc As Object, ByVal cel As Object)
 
     Set rng = modBookmarkMapper.CellContentRange(doc, cel)
     modBookmarkMapper.ClearListFormatting rng
-    modBookmarkMapper.ApplyStyle doc, rng, modConfig.STYLE_CATEGORY_HEADING
+    modBookmarkMapper.ApplyStyle doc, rng, modConfig.STYLE_SLOT_BLANK
 End Sub
 
 '------------------------------------------------------------------------------

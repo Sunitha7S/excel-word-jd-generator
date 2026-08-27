@@ -17,32 +17,27 @@
 
     LAYOUT
     ------
-    The document follows the layout convention used for corporate job
-    descriptions: a masthead across the top, a title-and-reporting-line
-    block, two-up narrative panels, a numbered responsibility grid two categories
-    to a row, a disclaimer closing that section, then a second page carrying the
-    candidate profile, the employee consent and the approval signatures.
-
         +--------------------------------------------------+
-        | HELVARA GROUP                            [emblem] |  masthead
-        | JOB DESCRIPTION                                   |
+        | HELVARA GROUP                          [logo]    |  masthead
+        | Job Description                                   |
         +--------------------------------------------------+
-        | TITLE & REPORTING LINE                           |  section band
+        |            TITLE & REPORTING LINE                |  band
         | TITLE:      ...        JOB FAMILY: ...           |
         | DEPARTMENT: ...        JOB LEVEL:  ...           |
         | REPORTS TO: ...        LOCATION:   ...           |
         +------------------------+-------------------------+
         | ROLE PURPOSE           | ROLE SUMMARY            |  two-up panels
         +------------------------+-------------------------+
-        | KEY RESPONSIBILITIES                             |  section band
+        |            KEY RESPONSIBILITIES                  |  band
         | 01 Category      |     | 02 Category             |  grid row 1
         | 03 Category      |     | 04 Category             |  grid row 2
-        | disclaimer                                       |
+        |            disclaimer                            |
         ---------------- page break ------------------------
         | QUALIFICATIONS         | EXPERIENCE              |
         | SKILLS AND KNOWLEDGE   | KEY COMPETENCIES        |
-        | EMPLOYEE CONSENT                                 |
-        | LINE MANAGER           | HEAD OF PEOPLE & CULTURE|
+        |            EMPLOYEE CONSENT                      |  band
+        | consent text           | Name / Sign / Date      |
+        | LINE MANAGER           | HEAD OF PEOPLE & CULTURE|  bands
         |   Name / Sign / Date   |   Name / Sign / Date    |
         +--------------------------------------------------+
 
@@ -50,17 +45,25 @@
     what makes it appear on page one and nowhere else, without depending on a
     "different first page" setting that a later edit could switch off.
 
-    TYPOGRAPHY AND COLOUR
-    ---------------------
-    Calibri throughout, 8pt for body text and bullets, 8.5pt for panel headings
-    and field values, 9pt for the section bands, 15pt for the company name. The
-    document is deliberately dense: two columns of 8pt bullets, half-point cell
-    padding, and paragraph spacing measured in one-and-a-half points. A job
-    description that runs to six pages does not get read.
+    HOW A PANEL IS DRAWN
+    --------------------
+    Each two-up panel - a role narrative, a numbered category, a profile block -
+    is a light wash with a thick brand-coloured bar across the top and a hairline
+    down the other three sides. That decoration is carried by the PARAGRAPH
+    STYLES, not by the cell:
 
-    One brand colour carries the section bands, with two tints of it behind the
-    field labels and the two-up panels. The full palette is at the top of this
-    script and nothing below invents a colour of its own.
+        JD Category Heading / JD Panel Heading  wash + top bar + side hairlines
+        JD Bullet / JD Body                     wash + side and bottom hairlines
+
+    Word merges consecutive paragraphs that share a border definition into a
+    single box, so a heading followed by nine bullets draws as one panel with one
+    top bar and one bottom edge - not ten stacked boxes.
+
+    Doing it this way rather than shading the cell buys two things. The panel
+    stops at the last line of text instead of filling the cell, so the cell's
+    bottom padding becomes real white space BETWEEN the panels of successive grid
+    rows. And because the look lives in a style, it survives the generator
+    deleting and rewriting every paragraph in the cell.
 
     Everything here - company name, logo, colours, consent wording, signatory
     titles - is fictional and belongs to this repository.
@@ -90,6 +93,7 @@ $wdAlignParagraphRight     = 2
 $wdLineStyleNone           = 0
 $wdLineStyleSingle         = 1
 $wdLineWidth050pt          = 4
+$wdLineWidth300pt          = 24
 $wdBorderTop               = -1
 $wdBorderLeft              = -2
 $wdBorderBottom            = -3
@@ -109,7 +113,7 @@ $wdHeaderFooterPrimary     = 1
 $wdHeaderFooterFirstPage   = 2
 $wdListApplyToWholeList    = 0
 $wdWord10ListBehavior      = 2
-$wdRowHeightAtLeast        = 2
+$wdPreferredWidthPoints    = 3
 
 # ---------------------------------------------------------------- palette
 #
@@ -118,20 +122,20 @@ $wdRowHeightAtLeast        = 2
 # the wrong colours, which is a surprisingly hard bug to see.
 function ConvertTo-WdColor([int]$r, [int]$g, [int]$b) { return ($b * 65536) + ($g * 256) + $r }
 
-# A muted teal corporate palette: one strong colour for the section bands, two
-# tints of it for the label and panel washes, and two near-blacks for text.
+# A muted teal corporate palette: one strong colour for the bands and panel
+# bars, two tints for the label and panel washes, and two near-blacks for text.
 # Every value used anywhere in the document is here; nothing below invents one.
-$colBrand      = ConvertTo-WdColor  47  90  99    # #2F5A63  bands, labels, company name
-$colBrandLight = ConvertTo-WdColor  73 131 142    # #49838E  the "Job Description" line
+$colBrand      = ConvertTo-WdColor  47  90  99    # #2F5A63  bands, panel top bars, labels
+$colBrandLight = ConvertTo-WdColor  73 131 142    # #49838E  strapline, band edging
 $colLabelWash  = ConvertTo-WdColor 234 241 242    # #EAF1F2  behind field labels
 $colPanelWash  = ConvertTo-WdColor 250 250 250    # #FAFAFA  behind the two-up panels
 $colNoteWash   = ConvertTo-WdColor 242 242 242    # #F2F2F2  behind the disclaimer
 $colHeadInk    = ConvertTo-WdColor   0  16  15    # #00100F  panel headings
 $colBodyInk    = ConvertTo-WdColor  36  51  58    # #24333A  body text and bullets
+$colHairline   = ConvertTo-WdColor 226 229 231    # #E2E5E7  every cell and panel edge
+$colNoteRule   = ConvertTo-WdColor 215 222 224    # #D7DEE0  the disclaimer's edge
+$colNoteInk    = ConvertTo-WdColor  90 106 112    # #5A6A70  the disclaimer's text
 $colWhite      = ConvertTo-WdColor 255 255 255
-$colRule       = ConvertTo-WdColor   0   0   0    # #000000  hairline table grid
-$colHairline   = ConvertTo-WdColor 176 190 197    # #B0BEC5  rules to sign on
-$colMuted      = ConvertTo-WdColor 120 134 143    # #78868F  the page-number footer
 
 # Calibri: the document is dense - 8pt bullets two columns to a page - and
 # Calibri stays legible at that size in a way most alternatives do not.
@@ -174,8 +178,8 @@ try {
     $ps.BottomMargin = 31
     $ps.LeftMargin   = 36
     $ps.RightMargin  = 36
-    $ps.HeaderDistance = 18
-    $ps.FooterDistance = 14
+    $ps.HeaderDistance = 35
+    $ps.FooterDistance = 35
 
     $usableWidth = [math]::Round($ps.PageWidth - $ps.LeftMargin - $ps.RightMargin, 1)   # 540
 
@@ -183,10 +187,15 @@ try {
     $GUTTER = 10.0
     $PANEL  = [math]::Round(($usableWidth - $GUTTER) / 2, 1)                            # 265
 
-    # Cell padding. The design is tight: half a point either side, nothing top or
-    # bottom. Vertical rhythm comes from paragraph spacing, which is easier to
-    # reason about than a mixture of the two.
+    # Cell padding. Half a point either side; the visible inset inside a panel
+    # comes from the paragraph border's own distance settings instead, so that
+    # the wash reaches the panel edge rather than stopping short of it.
     $PAD_X = 0.5
+
+    # The white space between one grid row's panels and the next. It is cell
+    # BOTTOM PADDING, which sits outside the paragraph border box and therefore
+    # outside the panel.
+    $ROW_GAP = 14.0
 
     # =====================================================================
     # STYLES
@@ -229,6 +238,40 @@ try {
         return $st
     }
 
+    # Give a style the panel decoration. $TopBar draws the thick brand bar that
+    # opens a panel; $Bottom closes it. The distances hold the text off the
+    # border so the wash has a margin inside the box.
+    function Set-PanelDecoration {
+        param([object]$Style, [bool]$TopBar, [bool]$Bottom)
+
+        $b = $Style.Borders
+        foreach ($side in @($wdBorderLeft, $wdBorderRight)) {
+            $b.Item($side).LineStyle = $wdLineStyleSingle
+            $b.Item($side).LineWidth = $wdLineWidth050pt
+            $b.Item($side).Color = $colHairline
+        }
+        if ($TopBar) {
+            $b.Item($wdBorderTop).LineStyle = $wdLineStyleSingle
+            $b.Item($wdBorderTop).LineWidth = $wdLineWidth300pt
+            $b.Item($wdBorderTop).Color = $colBrand
+        }
+        else {
+            $b.Item($wdBorderTop).LineStyle = $wdLineStyleNone
+        }
+        if ($Bottom) {
+            $b.Item($wdBorderBottom).LineStyle = $wdLineStyleSingle
+            $b.Item($wdBorderBottom).LineWidth = $wdLineWidth050pt
+            $b.Item($wdBorderBottom).Color = $colHairline
+        }
+        else {
+            $b.Item($wdBorderBottom).LineStyle = $wdLineStyleNone
+        }
+        $b.DistanceFromLeft = 6
+        $b.DistanceFromRight = 6
+        $b.DistanceFromTop = 5
+        $b.DistanceFromBottom = 5
+    }
+
     # Normal underpins the spacer cells and anything not styled explicitly.
     $normal = $doc.Styles.Item('Normal')
     $normal.Font.Name = $FONT
@@ -239,69 +282,70 @@ try {
     $normal.ParagraphFormat.LineSpacingRule = 5
     $normal.ParagraphFormat.LineSpacing = 12
 
-    # --- the two heading levels ------------------------------------------
-    #
-    # BAND: white on the brand colour, centred, spanning the full width of
-    # whatever it sits in. Reserved for the structural divisions of the
-    # document - Title & Reporting Line, Key Responsibilities, Employee
-    # Consent, and each signatory block.
-    #
-    # PANEL HEADING: bold near-black on the panel wash. Used inside the two-up
-    # panels - Role Purpose, each numbered category, Qualifications and the
-    # rest. Keeping the two levels visually distinct is what stops the page
-    # turning into a wall of teal bars.
+    # --- the section bands -------------------------------------------------
+    # White on the brand colour, centred, spanning the full width of the row
+    # they sit in. The shading and the border come from the CELL, so the band
+    # fills its row edge to edge; these styles only carry the type.
     New-JdStyle -Doc $doc -Name 'JD Band' -Size 9 -Bold $true -Color $colWhite `
-        -Alignment $wdAlignParagraphCenter -SpaceBefore 1.5 -SpaceAfter 1.5 `
-        -ShadingColor $colBrand | Out-Null
-
-    # The band's twin, without the paragraph shading: used where the CELL is
-    # shaded instead, so a heading can span a merged cell and still read as one
-    # continuous bar.
+        -Alignment $wdAlignParagraphCenter | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Band Small' -Size 8.5 -Bold $true -Color $colWhite `
+        -Alignment $wdAlignParagraphCenter | Out-Null
     New-JdStyle -Doc $doc -Name 'JD Band Plain' -Size 8 -Bold $true -Color $colWhite `
-        -Alignment $wdAlignParagraphCenter -SpaceBefore 1 -SpaceAfter 1 | Out-Null
+        -Alignment $wdAlignParagraphCenter | Out-Null
 
-    New-JdStyle -Doc $doc -Name 'JD Panel Heading' -Size 8.5 -Bold $true -Color $colHeadInk `
-        -SpaceAfter 2 | Out-Null
+    # --- the panels --------------------------------------------------------
+    # JD Panel Heading and JD Category Heading are visually identical and
+    # structurally distinct. The second is the MARKER the category engine looks
+    # for when it asks a row which of its cells are category slots, so it must
+    # never be applied to anything that is not a slot.
+    $stPanelHead = New-JdStyle -Doc $doc -Name 'JD Panel Heading' -Size 8.5 -Bold $true `
+        -Color $colHeadInk -SpaceAfter 2 -ShadingColor $colPanelWash
+    Set-PanelDecoration -Style $stPanelHead -TopBar $true -Bottom $false
 
-    # Structurally distinct from JD Panel Heading, visually identical to it.
-    # This one is the MARKER the category engine looks for when it asks a row
-    # which of its cells are category slots, so it must never be applied to
-    # anything that is not a slot.
-    New-JdStyle -Doc $doc -Name 'JD Category Heading' -Size 8.5 -Bold $true -Color $colHeadInk `
-        -SpaceAfter 2 | Out-Null
-
-    # --- the brand line ---------------------------------------------------
-    New-JdStyle -Doc $doc -Name 'JD Brand' -Size 15 -Bold $true -Color $colBrand `
-        -SpaceAfter 0.5 | Out-Null
-    New-JdStyle -Doc $doc -Name 'JD Brand Sub' -Size 11 -Color $colBrandLight | Out-Null
-
-    # --- body text --------------------------------------------------------
-    New-JdStyle -Doc $doc -Name 'JD Body' -Size 8 -Color $colBodyInk -SpaceAfter 1.5 | Out-Null
-    New-JdStyle -Doc $doc -Name 'JD Field Label' -Size 8 -Bold $true -Color $colBrand | Out-Null
-    New-JdStyle -Doc $doc -Name 'JD Field Value' -Size 8.5 -Color $colBodyInk | Out-Null
+    $stCatHead = New-JdStyle -Doc $doc -Name 'JD Category Heading' -Size 8.5 -Bold $true `
+        -Color $colHeadInk -SpaceAfter 2 -ShadingColor $colPanelWash
+    Set-PanelDecoration -Style $stCatHead -TopBar $true -Bottom $false
 
     # Bullets sit 13pt in with a 10pt hanging indent, so the glyph is at 3pt and
     # the text lines up at 13pt. Those three numbers also appear on the list
     # level below; they have to agree, or the first line of a bullet starts in a
     # different place from the ones that wrap.
-    New-JdStyle -Doc $doc -Name 'JD Bullet' -Size 8 -Color $colBodyInk `
-        -SpaceAfter 1.5 -LeftIndent 13 -FirstLineIndent -10 | Out-Null
+    $stBullet = New-JdStyle -Doc $doc -Name 'JD Bullet' -Size 8 -Color $colBodyInk `
+        -SpaceAfter 1.5 -LeftIndent 13 -FirstLineIndent -10 -ShadingColor $colPanelWash
+    Set-PanelDecoration -Style $stBullet -TopBar $false -Bottom $true
 
-    # The disclaimer is a full-width note under the responsibilities, centred on
-    # its own wash. Not italic and not smaller than the body: it is a legal
-    # statement people are meant to read.
-    New-JdStyle -Doc $doc -Name 'JD Disclaimer' -Size 8 -Color $colBodyInk `
-        -Alignment $wdAlignParagraphCenter -SpaceBefore 1.5 -SpaceAfter 1.5 `
-        -ShadingColor $colNoteWash | Out-Null
+    $stBody = New-JdStyle -Doc $doc -Name 'JD Body' -Size 8 -Color $colBodyInk `
+        -SpaceAfter 1.5 -ShadingColor $colPanelWash
+    Set-PanelDecoration -Style $stBody -TopBar $false -Bottom $true
 
-    New-JdStyle -Doc $doc -Name 'JD Consent' -Size 8 -Color $colBodyInk -SpaceAfter 1.5 | Out-Null
+    # An unused category slot. No wash and no bar, so an odd category count
+    # leaves clean white space rather than an empty box with a brand-coloured
+    # lid on it.
+    New-JdStyle -Doc $doc -Name 'JD Slot Blank' -Size 8 -Color $colBodyInk | Out-Null
+
+    # --- the masthead ------------------------------------------------------
+    New-JdStyle -Doc $doc -Name 'JD Brand' -Size 15 -Bold $true -Color $colBrand `
+        -SpaceAfter 0.5 | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Brand Sub' -Size 11 -Color $colBrandLight | Out-Null
+
+    # --- form fields -------------------------------------------------------
+    New-JdStyle -Doc $doc -Name 'JD Field Label' -Size 8 -Bold $true -Color $colBrand | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Field Value' -Size 8 -Color $colBodyInk | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Consent' -Size 8 -Color $colBodyInk | Out-Null
     New-JdStyle -Doc $doc -Name 'JD Signature Label' -Size 8 -Bold $true -Color $colBrand | Out-Null
-    New-JdStyle -Doc $doc -Name 'JD Signature Line' -Size 8.5 -Color $colBodyInk | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Signature Line' -Size 8 -Color $colBodyInk | Out-Null
 
-    # The separator that keeps two consecutive tables from welding into one.
-    # At body size it doubles as the gap between sections, which is where the
+    # The disclaimer is deliberately the smallest type in the document: it is a
+    # standing legal note, not something the reader is meant to stop at.
+    New-JdStyle -Doc $doc -Name 'JD Disclaimer' -Size 5.5 -Bold $true -Italic $true `
+        -Color $colNoteInk -Alignment $wdAlignParagraphCenter | Out-Null
+
+    # --- spacers -----------------------------------------------------------
+    # The separator that keeps two consecutive tables from welding into one. At
+    # body-copy size it doubles as the gap between sections, which is where the
     # document's vertical rhythm comes from.
-    New-JdStyle -Doc $doc -Name 'JD Table Gap' -Size 8 -Color $colBodyInk | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Table Gap' -Size 11 -Color $colBodyInk | Out-Null
+    New-JdStyle -Doc $doc -Name 'JD Tight Gap' -Size 2 -Color $colBodyInk | Out-Null
 
     # -----------------------------------------------------------------
     # THE BULLET LIST TEMPLATE, LINKED TO THE STYLE
@@ -316,12 +360,12 @@ try {
     # NumberStyle is deliberately NOT assigned. On a list template created by
     # ListTemplates.Add, Word rejects the write with a bare HRESULT (0x800A1200)
     # - it derives the style from the format instead. Setting NumberFormat to a
-    # Symbol-font character is what makes this a bullet list, and the probe near
-    # the end of this script verifies that it worked rather than assuming it.
+    # bullet character is what makes this a bullet list, and the probe near the
+    # end of this script verifies that it worked rather than assuming it.
     #
     # Note the explicit [string] cast. A PowerShell [char] handed to a COM
     # property arrives as its numeric VARIANT, and the bullet then renders as the
-    # literal text "183" on every line of every document.
+    # literal text "8226" on every line of every document.
     $lvl.NumberFormat = [string][char]0x2022      # U+2022 BULLET, drawn by Calibri itself
     $lvl.Font.Name = $FONT
     $lvl.Font.Size = 8
@@ -374,17 +418,16 @@ try {
     # table's first row, and the error surfaces hundreds of lines later as "the
     # requested member of the collection does not exist".
     #
-    # A four-point empty paragraph between them keeps them apart. It is invisible
-    # in the rendered page and it is what makes "the grid table" a thing that
-    # exists at all - without it the grid would be welded to whatever precedes it
-    # and the generator's row arithmetic would be meaningless.
+    # An empty paragraph between them keeps them apart. At JD Table Gap's size it
+    # is also the gap between one section and the next, so the separator that
+    # exists for a structural reason is the same one that sets the rhythm.
     function Add-JdTable {
-        param([object]$Doc, [int]$Rows, [int]$Cols)
+        param([object]$Doc, [int]$Rows, [int]$Cols, [string]$GapStyle = 'JD Table Gap')
         $p = Get-TailParagraph -Doc $Doc
 
         $n = $Doc.Paragraphs.Count
         if ($n -ge 2 -and $Doc.Paragraphs.Item($n - 1).Range.Information($wdWithinTable)) {
-            $p.Range.Style = $Doc.Styles.Item('JD Table Gap')
+            $p.Range.Style = $Doc.Styles.Item($GapStyle)
             $Doc.Content.InsertParagraphAfter()
             $p = $Doc.Paragraphs.Item($Doc.Paragraphs.Count)
         }
@@ -401,24 +444,26 @@ try {
         return $tbl
     }
 
-    # Draw one of a table's six borders as a hairline.
-    #
-    # LineWidth is refused ("one of the values passed is out of range") for a
-    # border that does not exist on this particular table - insideH on a
-    # single-row table, insideV on a single-column one. LineStyle on the same
-    # border is accepted silently. Rather than making every caller work out
-    # which of the six borders its table actually has, the width and colour are
-    # applied defensively: a border that is not there needs no width.
-    function Set-TableRule {
-        param([object]$Table, [int]$Which, [int]$Color)
-        $border = $Table.Borders.Item($Which)
+    # Draw one of a cell's four borders.
+    function Set-CellBorder {
+        param([object]$Cell, [int]$Which, [int]$Color, [int]$Width)
+        $border = $Cell.Borders.Item($Which)
         $border.LineStyle = $wdLineStyleSingle
-        try {
-            $border.LineWidth = $wdLineWidth050pt
-            $border.Color = $Color
+        $border.LineWidth = $Width
+        $border.Color = $Color
+    }
+
+    function Set-CellBox {
+        param([object]$Cell, [int]$Color, [int]$Width)
+        foreach ($b in @($wdBorderTop, $wdBorderLeft, $wdBorderBottom, $wdBorderRight)) {
+            Set-CellBorder -Cell $Cell -Which $b -Color $Color -Width $Width
         }
-        catch {
-            Write-Verbose "Border $Which is not applicable to this table; width left alone."
+    }
+
+    function Clear-CellBorders {
+        param([object]$Cell)
+        foreach ($b in @($wdBorderTop, $wdBorderLeft, $wdBorderBottom, $wdBorderRight)) {
+            $Cell.Borders.Item($b).LineStyle = $wdLineStyleNone
         }
     }
 
@@ -429,12 +474,11 @@ try {
     # will have, a merged cell. Setting each cell's preferred width in points is
     # unconditional, and it is what actually survives a merge.
     function Set-ColumnWidths {
-        param([object]$Table, [double[]]$Widths)
-        $wdPreferredWidthPoints = 3
+        param([object]$Table, [double[]]$Widths, [int]$FirstRow = 1)
         $Table.PreferredWidthType = $wdPreferredWidthPoints
         $Table.PreferredWidth = ($Widths | Measure-Object -Sum).Sum
         $rowCount = $Table.Rows.Count
-        for ($r = 1; $r -le $rowCount; $r++) {
+        for ($r = $FirstRow; $r -le $rowCount; $r++) {
             # Address the row's own cells rather than Cell(r, n): after a merge a
             # row has fewer cells than the table has columns, and Cell(r, n) then
             # raises "the requested member of the collection does not exist".
@@ -488,15 +532,23 @@ try {
         $Doc.Bookmarks.Add($Name, $b) | Out-Null
     }
 
-    # A two-up panel: a bold heading on the panel wash, then the content
-    # paragraph the generator fills. Used for role purpose / summary and for all
-    # four profile blocks.
+    # A full-width section band: white on brand, centred, filling its cell.
+    function Set-BandCell {
+        param([object]$Doc, [object]$Cell, [string]$Caption, [string]$StyleName = 'JD Band',
+              [int]$EdgeColor = -1)
+        Set-CellParagraphs -Doc $Doc -Cell $Cell -Texts @($Caption) -StyleNames @($StyleName)
+        $Cell.Shading.BackgroundPatternColor = $colBrand
+        $edge = if ($EdgeColor -ge 0) { $EdgeColor } else { $colBrand }
+        Set-CellBox -Cell $Cell -Color $edge -Width $wdLineWidth050pt
+    }
+
+    # A two-up panel: a heading with the brand bar over it, then the content
+    # paragraph the generator fills. The wash and the box come from the styles.
     function Set-PanelCell {
         param([object]$Doc, [object]$Cell, [string]$Heading, [string]$Placeholder,
-              [string]$BodyStyle, [string]$Bookmark, [int]$Wash = -1)
+              [string]$BodyStyle, [string]$Bookmark, [string]$HeadStyle = 'JD Panel Heading')
         Set-CellParagraphs -Doc $Doc -Cell $Cell -Texts @($Heading, $Placeholder) `
-                           -StyleNames @('JD Panel Heading', $BodyStyle)
-        if ($Wash -ge 0) { $Cell.Shading.BackgroundPatternColor = $Wash }
+                           -StyleNames @($HeadStyle, $BodyStyle)
         Add-CellBookmark -Doc $Doc -Cell $Cell -ParagraphIndex 2 -Name $Bookmark
     }
 
@@ -508,14 +560,11 @@ try {
     # "logo on page one only" is therefore satisfied by where the masthead
     # lives, not by a "different first page" setting that a later edit could
     # switch off.
-    #
-    # Company name and strapline on the left, logo right-aligned opposite.
     # =====================================================================
     $tblBrand = Add-JdTable -Doc $doc -Rows 1 -Cols 2
     $wBrandText = 340.0
     Set-ColumnWidths -Table $tblBrand -Widths @($wBrandText, ($usableWidth - $wBrandText))
     Set-CellPadding -Table $tblBrand -Top 0 -Bottom 0 -Left $PAD_X -Right $PAD_X
-    $tblBrand.Range.Cells.VerticalAlignment = $wdCellAlignVerticalCenter
 
     Set-CellParagraphs -Doc $doc -Cell $tblBrand.Cell(1, 1) `
         -Texts @('HELVARA GROUP', 'JOB DESCRIPTION') `
@@ -525,47 +574,75 @@ try {
     $logoRange.ParagraphFormat.Alignment = $wdAlignParagraphRight
     $shape = $logoRange.InlineShapes.AddPicture($logoPath, $false, $true, $logoRange)
     $shape.LockAspectRatio = -1
-    # Assigning InlineShape.Height directly is rejected here ("Command failed");
-    # Word wants the change expressed as a percentage of the picture's natural
-    # size. Scaling both axes by the same factor keeps the aspect ratio.
-    $logoScale = (46.5 / $shape.Height) * 100.0
+
+    # SIZING A PICTURE IS TWO TRAPS IN ONE LINE.
+    #
+    # First, assigning InlineShape.Height directly is rejected here ("Command
+    # failed"). Word wants the change expressed as a percentage instead.
+    #
+    # Second - and this is the one that produced a logo three times the width of
+    # the page - ScaleHeight is a percentage of the picture's NATURAL size, while
+    # .Height reports its CURRENT size. Word shrinks a picture on insertion to
+    # fit the cell it lands in, so those two disagree from the moment the picture
+    # exists, and "46.5 / current * 100" is then a percentage of the wrong
+    # number. Dividing the current height by the current scale recovers the
+    # natural height, which is what the percentage is actually measured against.
+    $naturalHeight = $shape.Height / ($shape.ScaleHeight / 100.0)
+    $logoScale = (46.5 / $naturalHeight) * 100.0
     $shape.ScaleHeight = $logoScale
     $shape.ScaleWidth  = $logoScale
 
     # =====================================================================
     # BODY 2 - title and reporting line
     #
-    # Labels sit on their own pale wash, values on white. Two label/value pairs
-    # per row, identity down the left and classification down the right.
+    # The band is row one of this table rather than a paragraph above it, so it
+    # sits directly on the grid with no seam. Labels get their own pale wash;
+    # every cell is boxed in a hairline.
     # =====================================================================
-    Add-JdParagraph -Doc $doc -Text 'Title & Reporting Line' -StyleName 'JD Band' | Out-Null
-
-    $tblId = Add-JdTable -Doc $doc -Rows 3 -Cols 4
+    $tblId = Add-JdTable -Doc $doc -Rows 4 -Cols 4
     $wIdLabel = 75.0
     $wIdValue = [math]::Round(($usableWidth / 2) - $wIdLabel, 2)          # 195
-    Set-ColumnWidths -Table $tblId -Widths @(
-        $wIdLabel, $wIdValue, $wIdLabel, ($usableWidth - (2 * $wIdLabel) - $wIdValue))
-    Set-CellPadding -Table $tblId -Top 1 -Bottom 1 -Left $PAD_X -Right $PAD_X
+    $idWidths = @($wIdLabel, $wIdValue, $wIdLabel, ($usableWidth - (2 * $wIdLabel) - $wIdValue))
+    Set-ColumnWidths -Table $tblId -Widths $idWidths
+    Set-CellPadding -Table $tblId -Top 1.5 -Bottom 1.5 -Left 3 -Right 3
     $tblId.Range.Cells.VerticalAlignment = $wdCellAlignVerticalCenter
+
+    # Merge row one into a single full-width band. Widths are set BEFORE the
+    # merge so the merged cell inherits their sum, and the unmerged rows are
+    # re-asserted afterwards because a merge makes Word recompute the whole
+    # table's column geometry.
+    for ($i = 1; $i -lt 4; $i++) {
+        $tblId.Rows.Item(1).Cells.Item(1).Merge($tblId.Rows.Item(1).Cells.Item(2))
+    }
+    $bandCell = $tblId.Rows.Item(1).Cells.Item(1)
+    $bandCell.PreferredWidthType = $wdPreferredWidthPoints
+    $bandCell.PreferredWidth = $usableWidth
+    Set-ColumnWidths -Table $tblId -Widths $idWidths -FirstRow 2
+
+    Set-BandCell -Doc $doc -Cell $bandCell -Caption 'TITLE & REPORTING LINE'
 
     # Field order follows the layout convention: identity down the left,
     # classification and reporting down the right.
     $identity = @(
-        @{ r = 1; c = 1; label = 'Title:';       bm = 'bmTitle';      ph = '<Job Title>' },
-        @{ r = 1; c = 3; label = 'Job Family:';  bm = 'bmJobFamily';  ph = '<Job Family>' },
-        @{ r = 2; c = 1; label = 'Department:';  bm = 'bmDepartment'; ph = '<Department>' },
-        @{ r = 2; c = 3; label = 'Job Level:';   bm = 'bmJobLevel';   ph = '<Level>' },
-        @{ r = 3; c = 1; label = 'Reports To:';  bm = 'bmReportsTo';  ph = '<Reports To>' },
-        @{ r = 3; c = 3; label = 'Location:';    bm = 'bmLocation';   ph = '<Location>' }
+        @{ r = 2; c = 1; label = 'TITLE:';       bm = 'bmTitle';      ph = '<Job Title>' },
+        @{ r = 2; c = 3; label = 'JOB FAMILY:';  bm = 'bmJobFamily';  ph = '<Job Family>' },
+        @{ r = 3; c = 1; label = 'DEPARTMENT:';  bm = 'bmDepartment'; ph = '<Department>' },
+        @{ r = 3; c = 3; label = 'JOB LEVEL:';   bm = 'bmJobLevel';   ph = '<Level>' },
+        @{ r = 4; c = 1; label = 'REPORTS TO:';  bm = 'bmReportsTo';  ph = '<Reports To>' },
+        @{ r = 4; c = 3; label = 'LOCATION:';    bm = 'bmLocation';   ph = '<Location>' }
     )
     foreach ($f in $identity) {
-        $labelCell = $tblId.Cell($f.r, $f.c)
+        $cells = $tblId.Rows.Item($f.r).Cells
+
+        $labelCell = $cells.Item($f.c)
         Set-CellParagraphs -Doc $doc -Cell $labelCell -Texts @($f.label) `
                            -StyleNames @('JD Field Label')
         $labelCell.Shading.BackgroundPatternColor = $colLabelWash
+        Set-CellBox -Cell $labelCell -Color $colHairline -Width $wdLineWidth050pt
 
-        $valueCell = $tblId.Cell($f.r, $f.c + 1)
+        $valueCell = $cells.Item($f.c + 1)
         Set-CellParagraphs -Doc $doc -Cell $valueCell -Texts @($f.ph) -StyleNames @('JD Field Value')
+        Set-CellBox -Cell $valueCell -Color $colHairline -Width $wdLineWidth050pt
         Add-CellBookmark -Doc $doc -Cell $valueCell -ParagraphIndex 1 -Name $f.bm
     }
 
@@ -574,18 +651,25 @@ try {
     # =====================================================================
     $tblRole = Add-JdTable -Doc $doc -Rows 1 -Cols 3
     Set-ColumnWidths -Table $tblRole -Widths @($PANEL, $GUTTER, $PANEL)
-    Set-CellPadding -Table $tblRole -Top 2 -Bottom 3 -Left $PAD_X -Right $PAD_X
+    Set-CellPadding -Table $tblRole -Top 0 -Bottom 0 -Left $PAD_X -Right $PAD_X
 
-    Set-PanelCell -Doc $doc -Cell $tblRole.Cell(1, 1) -Heading 'Role Purpose' `
-        -Placeholder '<Role Purpose>' -BodyStyle 'JD Body' -Bookmark 'bmRolePurpose' `
-        -Wash $colPanelWash
-    Set-PanelCell -Doc $doc -Cell $tblRole.Cell(1, 3) -Heading 'Role Summary' `
-        -Placeholder '<Role Summary>' -BodyStyle 'JD Body' -Bookmark 'bmRoleSummary' `
-        -Wash $colPanelWash
+    Set-PanelCell -Doc $doc -Cell $tblRole.Cell(1, 1) -Heading 'ROLE PURPOSE' `
+        -Placeholder '<Role Purpose>' -BodyStyle 'JD Body' -Bookmark 'bmRolePurpose'
+    Set-PanelCell -Doc $doc -Cell $tblRole.Cell(1, 3) -Heading 'ROLE SUMMARY' `
+        -Placeholder '<Role Summary>' -BodyStyle 'JD Body' -Bookmark 'bmRoleSummary'
     Set-CellParagraphs -Doc $doc -Cell $tblRole.Cell(1, 2) -Texts @('') -StyleNames @('Normal')
 
     # =====================================================================
-    # BODY 4 - the responsibility grid
+    # BODY 4 - the KEY RESPONSIBILITIES band
+    # =====================================================================
+    $tblRespBand = Add-JdTable -Doc $doc -Rows 1 -Cols 1
+    Set-ColumnWidths -Table $tblRespBand -Widths @($usableWidth)
+    Set-CellPadding -Table $tblRespBand -Top 1.5 -Bottom 1.5 -Left $PAD_X -Right $PAD_X
+    Set-BandCell -Doc $doc -Cell $tblRespBand.Cell(1, 1) -Caption 'KEY RESPONSIBILITIES' `
+        -EdgeColor $colBrandLight
+
+    # =====================================================================
+    # BODY 5 - the responsibility grid
     #
     # Two rows of [ slot | spacer | slot ]. Those two rows are the ANCHOR BLOCK:
     # the number of rows the design ships is what the pagination engine reads off
@@ -596,21 +680,20 @@ try {
     # simplification over the arrangement where the first row and the rest live
     # in separate tables: it means "the slot rows" is exactly "the rows of this
     # table", and the engine never has to walk across a table boundary to decide
-    # what is a category and what is not.
+    # what is a category and what is not. The white space between one row's
+    # panels and the next comes from the cells' bottom padding instead of from a
+    # paragraph between two tables.
     # =====================================================================
-    Add-JdParagraph -Doc $doc -Text 'Key Responsibilities' -StyleName 'JD Band' | Out-Null
-
     $GRID_ROWS = 2
     $tblGrid = Add-JdTable -Doc $doc -Rows $GRID_ROWS -Cols 3
     Set-ColumnWidths -Table $tblGrid -Widths @($PANEL, $GUTTER, $PANEL)
-    Set-CellPadding -Table $tblGrid -Top 2 -Bottom 3 -Left $PAD_X -Right $PAD_X
+    Set-CellPadding -Table $tblGrid -Top 0 -Bottom $ROW_GAP -Left $PAD_X -Right $PAD_X
 
     for ($r = 1; $r -le $GRID_ROWS; $r++) {
         foreach ($c in @(1, 3)) {
             Set-CellParagraphs -Doc $doc -Cell $tblGrid.Cell($r, $c) `
                 -Texts @('<Category>', '<Responsibility>') `
                 -StyleNames @('JD Category Heading', 'JD Bullet')
-            $tblGrid.Cell($r, $c).Shading.BackgroundPatternColor = $colPanelWash
         }
         # The spacer cell keeps a single Normal paragraph. That is what
         # distinguishes it from a slot: SlotCellIndices looks for the category
@@ -622,21 +705,27 @@ try {
     Add-CellBookmark -Doc $doc -Cell $tblGrid.Cell(1, 1) -ParagraphIndex 1 -Name 'bmCategoryGrid'
 
     # --- disclaimer, closing the responsibilities section --------------------
-    $p = Add-JdParagraph -Doc $doc -Text '<Disclaimer>' -StyleName 'JD Disclaimer'
-    Add-JdBookmark -Doc $doc -Paragraph $p -Name 'bmDisclaimer'
+    # A tight gap above it: the grid's own bottom padding has already left room.
+    $tblDisclaimer = Add-JdTable -Doc $doc -Rows 1 -Cols 1 -GapStyle 'JD Tight Gap'
+    Set-ColumnWidths -Table $tblDisclaimer -Widths @($usableWidth)
+    Set-CellPadding -Table $tblDisclaimer -Top 2 -Bottom 2 -Left 4 -Right 4
+    $discCell = $tblDisclaimer.Cell(1, 1)
+    Set-CellParagraphs -Doc $doc -Cell $discCell -Texts @('<Disclaimer>') `
+                       -StyleNames @('JD Disclaimer')
+    $discCell.Shading.BackgroundPatternColor = $colNoteWash
+    Set-CellBox -Cell $discCell -Color $colNoteRule -Width $wdLineWidth050pt
+    Add-CellBookmark -Doc $doc -Cell $discCell -ParagraphIndex 1 -Name 'bmDisclaimer'
 
     # =====================================================================
-    # BODY 5 - candidate profile, opening on a page of its own
+    # BODY 6 - candidate profile, opening on a page of its own
     # =====================================================================
     $tblProfileA = Add-JdTable -Doc $doc -Rows 1 -Cols 3
     Set-ColumnWidths -Table $tblProfileA -Widths @($PANEL, $GUTTER, $PANEL)
-    Set-CellPadding -Table $tblProfileA -Top 2 -Bottom 3 -Left $PAD_X -Right $PAD_X
-    Set-PanelCell -Doc $doc -Cell $tblProfileA.Cell(1, 1) -Heading 'Qualifications' `
-        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmQualifications' `
-        -Wash $colPanelWash
-    Set-PanelCell -Doc $doc -Cell $tblProfileA.Cell(1, 3) -Heading 'Experience' `
-        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmExperience' `
-        -Wash $colPanelWash
+    Set-CellPadding -Table $tblProfileA -Top 0 -Bottom 0 -Left $PAD_X -Right $PAD_X
+    Set-PanelCell -Doc $doc -Cell $tblProfileA.Cell(1, 1) -Heading 'QUALIFICATIONS' `
+        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmQualifications'
+    Set-PanelCell -Doc $doc -Cell $tblProfileA.Cell(1, 3) -Heading 'EXPERIENCE' `
+        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmExperience'
     Set-CellParagraphs -Doc $doc -Cell $tblProfileA.Cell(1, 2) -Texts @('') -StyleNames @('Normal')
 
     # The profile is a distinct logical section, so it opens a page. The break is
@@ -652,153 +741,111 @@ try {
 
     $tblProfileB = Add-JdTable -Doc $doc -Rows 1 -Cols 3
     Set-ColumnWidths -Table $tblProfileB -Widths @($PANEL, $GUTTER, $PANEL)
-    Set-CellPadding -Table $tblProfileB -Top 2 -Bottom 3 -Left $PAD_X -Right $PAD_X
-    Set-PanelCell -Doc $doc -Cell $tblProfileB.Cell(1, 1) -Heading 'Skills and Knowledge' `
-        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmSkillsKnowledge' `
-        -Wash $colPanelWash
-    Set-PanelCell -Doc $doc -Cell $tblProfileB.Cell(1, 3) -Heading 'Key Competencies' `
-        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmKeyCompetencies' `
-        -Wash $colPanelWash
+    Set-CellPadding -Table $tblProfileB -Top 0 -Bottom 0 -Left $PAD_X -Right $PAD_X
+    Set-PanelCell -Doc $doc -Cell $tblProfileB.Cell(1, 1) -Heading 'SKILLS AND KNOWLEDGE' `
+        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmSkillsKnowledge'
+    Set-PanelCell -Doc $doc -Cell $tblProfileB.Cell(1, 3) -Heading 'KEY COMPETENCIES' `
+        -Placeholder '<Item>' -BodyStyle 'JD Bullet' -Bookmark 'bmKeyCompetencies'
     Set-CellParagraphs -Doc $doc -Cell $tblProfileB.Cell(1, 2) -Texts @('') -StyleNames @('Normal')
 
     # =====================================================================
-    # BODY 6 - employee consent
+    # BODY 7 - employee consent
+    #
+    # Band, then the acknowledgement on the left and a three-line signing block
+    # on the right. The signing block is a NESTED table: the alternative is a
+    # vertical merge of the left cell across three rows, and vertically merged
+    # cells behave badly when a page break lands inside them.
     # =====================================================================
-    Add-JdParagraph -Doc $doc -Text 'Employee Consent' -StyleName 'JD Band' | Out-Null
-
-    # Hairline ruled, unlike the panels above: this is a form to be filled in by
-    # hand, and the cell boundaries are where the pen goes.
-    $tblConsent = Add-JdTable -Doc $doc -Rows 1 -Cols 2
+    $tblConsent = Add-JdTable -Doc $doc -Rows 2 -Cols 2
     $wConsentText = 265.25
-    Set-ColumnWidths -Table $tblConsent -Widths @($wConsentText, ($usableWidth - $wConsentText))
-    Set-CellPadding -Table $tblConsent -Top 3 -Bottom 3 -Left 3 -Right 3
-    foreach ($b in @($wdBorderTop, $wdBorderLeft, $wdBorderBottom, $wdBorderRight,
-                     $wdBorderHorizontal, $wdBorderVertical)) {
-        Set-TableRule -Table $tblConsent -Which $b -Color $colRule
-    }
+    $consentWidths = @($wConsentText, ($usableWidth - $wConsentText))
+    Set-ColumnWidths -Table $tblConsent -Widths $consentWidths
+    Set-CellPadding -Table $tblConsent -Top 3 -Bottom 3 -Left 4 -Right 4
+
+    $tblConsent.Rows.Item(1).Cells.Item(1).Merge($tblConsent.Rows.Item(1).Cells.Item(2))
+    $consentBand = $tblConsent.Rows.Item(1).Cells.Item(1)
+    $consentBand.PreferredWidthType = $wdPreferredWidthPoints
+    $consentBand.PreferredWidth = $usableWidth
+    Set-ColumnWidths -Table $tblConsent -Widths $consentWidths -FirstRow 2
+    Set-BandCell -Doc $doc -Cell $consentBand -Caption 'EMPLOYEE CONSENT' -StyleName 'JD Band Small'
 
     $consentText = 'I confirm that I have read this job description and that its content has been ' +
                    'discussed with me. I accept the accountabilities set out in it. I understand ' +
-                   'that the document describes the role rather than an exhaustive list of duties, ' +
-                   'that it may be reviewed and varied after consultation with me, and that it ' +
-                   'does not form part of my contract of employment.'
-    Set-CellParagraphs -Doc $doc -Cell $tblConsent.Cell(1, 1) -Texts @($consentText) `
-                       -StyleNames @('JD Consent')
-    Add-CellBookmark -Doc $doc -Cell $tblConsent.Cell(1, 1) -ParagraphIndex 1 -Name 'bmEmployeeConsent'
+                   'that it describes the role rather than an exhaustive list of duties, that it ' +
+                   'may be reviewed and varied after consultation with me, and that it does not ' +
+                   'form part of my contract of employment.'
+    $consentCell = $tblConsent.Rows.Item(2).Cells.Item(1)
+    Set-CellParagraphs -Doc $doc -Cell $consentCell -Texts @($consentText) -StyleNames @('JD Consent')
+    Set-CellBox -Cell $consentCell -Color $colHairline -Width $wdLineWidth050pt
+    Add-CellBookmark -Doc $doc -Cell $consentCell -ParagraphIndex 1 -Name 'bmEmployeeConsent'
 
-    # The ruled lines carry a single space rather than nothing at all. Assigning
-    # text that ENDS in a carriage return to a cell range does not produce the
-    # trailing empty paragraph you would expect - Word absorbs it into the
-    # end-of-cell marker - and the paragraph indices below would then be short.
-    Set-CellParagraphs -Doc $doc -Cell $tblConsent.Cell(1, 2) `
-        -Texts @('Employee name', ' ', 'Signature', ' ', 'Date', ' ') `
-        -StyleNames @('JD Signature Label', 'JD Signature Line', 'JD Signature Label',
-                      'JD Signature Line', 'JD Signature Label', 'JD Signature Line')
-    # Ruled lines to sign on: a bottom border on the blank paragraphs.
-    foreach ($i in @(2, 4, 6)) {
-        $sp = (Get-CellContentRange -Cell $tblConsent.Cell(1, 2)).Paragraphs.Item($i)
-        $sp.Range.ParagraphFormat.SpaceBefore = 9
-        $sp.Range.ParagraphFormat.SpaceAfter = 4
-        $sp.Range.ParagraphFormat.Borders.Item($wdBorderBottom).LineStyle = $wdLineStyleSingle
-        $sp.Range.ParagraphFormat.Borders.Item($wdBorderBottom).LineWidth = $wdLineWidth050pt
-        $sp.Range.ParagraphFormat.Borders.Item($wdBorderBottom).Color = $colHairline
+    $signCell = $tblConsent.Rows.Item(2).Cells.Item(2)
+    Set-CellBox -Cell $signCell -Color $colHairline -Width $wdLineWidth050pt
+    $signRange = Get-CellContentRange -Cell $signCell
+    $signRange.Collapse($wdCollapseStart)
+    $tblSignInner = $doc.Tables.Add($signRange, 3, 2)
+    $tblSignInner.AutoFitBehavior($wdAutoFitFixed)
+    $wInnerLabel = 80.25
+    Set-ColumnWidths -Table $tblSignInner -Widths @($wInnerLabel, ($usableWidth - $wConsentText - $wInnerLabel - 8))
+    Set-CellPadding -Table $tblSignInner -Top 2 -Bottom 2 -Left 3 -Right 3
+
+    $signRows = @('Name', 'Sign', 'Date')
+    for ($i = 0; $i -lt $signRows.Count; $i++) {
+        $labelCell = $tblSignInner.Cell($i + 1, 1)
+        Set-CellParagraphs -Doc $doc -Cell $labelCell -Texts @($signRows[$i]) `
+                           -StyleNames @('JD Signature Label')
+        $labelCell.Shading.BackgroundPatternColor = $colLabelWash
+        Set-CellBox -Cell $labelCell -Color $colHairline -Width $wdLineWidth050pt
+
+        $valueCell = $tblSignInner.Cell($i + 1, 2)
+        Set-CellParagraphs -Doc $doc -Cell $valueCell -Texts @('') -StyleNames @('JD Signature Line')
+        Set-CellBox -Cell $valueCell -Color $colHairline -Width $wdLineWidth050pt
     }
 
     # =====================================================================
-    # BODY 7 - approval, two signatory blocks side by side
+    # BODY 8 - approval, two signatory blocks side by side
     # =====================================================================
-    # Five columns: label, value, gutter, label, value. The two signatory blocks
-    # therefore sit side by side with the same 10pt gutter as every other two-up
-    # element on the page.
-    #
-    # Row one carries the two heading bands, each spanning its whole half of the
-    # table. That needs a merge, and a merge changes how the table can be
-    # addressed: from then on Table.Cell(row, column) refers to the table's
-    # notional GRID rather than to what is actually there, and raises "the
-    # requested member of the collection does not exist" for a cell plainly
-    # visible on the page. Two rules make it safe:
-    #   * set every width BEFORE merging, so the merged cell inherits the sum;
-    #   * address cells as Rows.Item(r).Cells.Item(n) afterwards, which is
-    #     positional and always agrees with the page.
     $wSignLabel = 75.0
     $wSignValue = [math]::Round($PANEL - $wSignLabel, 2)
-    $tblSign = Add-JdTable -Doc $doc -Rows 4 -Cols 5
-    Set-ColumnWidths -Table $tblSign -Widths @(
-        $wSignLabel, $wSignValue, $GUTTER, $wSignLabel, $wSignValue)
-    Set-CellPadding -Table $tblSign -Top 2 -Bottom 2 -Left 3 -Right 3
-    $tblSign.Range.Cells.VerticalAlignment = $wdCellAlignVerticalCenter
-    foreach ($b in @($wdBorderTop, $wdBorderLeft, $wdBorderBottom, $wdBorderRight,
-                     $wdBorderHorizontal, $wdBorderVertical)) {
-        Set-TableRule -Table $tblSign -Which $b -Color $colRule
-    }
+    $signWidths = @($wSignLabel, $wSignValue, $wSignLabel, ($usableWidth - (2 * $wSignLabel) - $wSignValue))
+    $tblSign = Add-JdTable -Doc $doc -Rows 4 -Cols 4
+    Set-ColumnWidths -Table $tblSign -Widths $signWidths
+    Set-CellPadding -Table $tblSign -Top 2 -Bottom 2 -Left 4 -Right 4
 
-    Write-Verbose ("approval table: rows={0} cols={1} row1cells={2}" -f `
-        $tblSign.Rows.Count, $tblSign.Columns.Count, $tblSign.Rows.Item(1).Cells.Count)
-
-    # Merge [label|value] on each side of the gutter into one full-width band.
-    # The row is re-fetched between merges: the first merge invalidates the cell
-    # collection the second one would otherwise be indexing into.
+    # Merge [label|value] on each side into one full-width band. The row is
+    # re-fetched between merges: the first merge invalidates the cell collection
+    # the second one would otherwise be indexing into.
     $tblSign.Rows.Item(1).Cells.Item(1).Merge($tblSign.Rows.Item(1).Cells.Item(2))
-    $tblSign.Rows.Item(1).Cells.Item(3).Merge($tblSign.Rows.Item(1).Cells.Item(4))
+    $tblSign.Rows.Item(1).Cells.Item(2).Merge($tblSign.Rows.Item(1).Cells.Item(3))
 
-    # A merge makes Word recompute the whole table's column geometry, and the
-    # unmerged rows come out of it with widths that no longer line up - the
-    # signature rules under Name, Signature and Date end at three different
-    # places. Re-asserting every width AFTER the merge is what keeps the block
-    # square: the merged row in its own three-cell shape, the rest in five.
-    $signWidths = @($wSignLabel, $wSignValue, $GUTTER, $wSignLabel, $wSignValue)
-    foreach ($pair in @(@(1, $PANEL), @(2, $GUTTER), @(3, $PANEL))) {
-        $c = $tblSign.Rows.Item(1).Cells.Item($pair[0])
-        $c.PreferredWidthType = 3          # wdPreferredWidthPoints
-        $c.PreferredWidth = $pair[1]
+    $bandWidths = @(($wSignLabel + $wSignValue), ($usableWidth - $wSignLabel - $wSignValue))
+    for ($i = 1; $i -le 2; $i++) {
+        $c = $tblSign.Rows.Item(1).Cells.Item($i)
+        $c.PreferredWidthType = $wdPreferredWidthPoints
+        $c.PreferredWidth = $bandWidths[$i - 1]
     }
-    for ($r = 2; $r -le $tblSign.Rows.Count; $r++) {
-        $cells = $tblSign.Rows.Item($r).Cells
-        for ($i = 1; $i -le $signWidths.Count; $i++) {
-            $cells.Item($i).PreferredWidthType = 3
-            $cells.Item($i).PreferredWidth = $signWidths[$i - 1]
-        }
-    }
+    Set-ColumnWidths -Table $tblSign -Widths $signWidths -FirstRow 2
 
-    $bandCells = @(
-        @{ index = 1; caption = 'Line Manager' },
-        @{ index = 3; caption = 'Head of People & Culture' }
-    )
-    foreach ($block in $bandCells) {
-        $bandCell = $tblSign.Rows.Item(1).Cells.Item($block.index)
-        Set-CellParagraphs -Doc $doc -Cell $bandCell -Texts @($block.caption) `
-                           -StyleNames @('JD Band Plain')
-        $bandCell.Shading.BackgroundPatternColor = $colBrand
-    }
-    $bandGutter = $tblSign.Rows.Item(1).Cells.Item(2)
-    Set-CellParagraphs -Doc $doc -Cell $bandGutter -Texts @('') -StyleNames @('Normal')
-    foreach ($b in @($wdBorderTop, $wdBorderLeft, $wdBorderBottom, $wdBorderRight)) {
-        $bandGutter.Borders.Item($b).LineStyle = $wdLineStyleNone
-    }
+    Set-BandCell -Doc $doc -Cell $tblSign.Rows.Item(1).Cells.Item(1) -Caption 'LINE MANAGER' `
+        -StyleName 'JD Band Plain'
+    Set-BandCell -Doc $doc -Cell $tblSign.Rows.Item(1).Cells.Item(2) `
+        -Caption 'HEAD OF PEOPLE & CULTURE' -StyleName 'JD Band Plain' -EdgeColor $colBrandLight
 
-    # Rows 2..4 are untouched by the merge and still have all five cells.
-    $signRows = @('Name', 'Signature', 'Date')
     for ($i = 0; $i -lt $signRows.Count; $i++) {
         $row = $i + 2
-        foreach ($labelCellIndex in @(1, 4)) {
+        foreach ($labelCellIndex in @(1, 3)) {
             $cells = $tblSign.Rows.Item($row).Cells
+
             $labelCell = $cells.Item($labelCellIndex)
-            Set-CellParagraphs -Doc $doc -Cell $labelCell `
-                               -Texts @($signRows[$i]) -StyleNames @('JD Signature Label')
+            Set-CellParagraphs -Doc $doc -Cell $labelCell -Texts @($signRows[$i]) `
+                               -StyleNames @('JD Signature Label')
             $labelCell.Shading.BackgroundPatternColor = $colLabelWash
+            Set-CellBox -Cell $labelCell -Color $colHairline -Width $wdLineWidth050pt
 
             $valueCell = $cells.Item($labelCellIndex + 1)
             Set-CellParagraphs -Doc $doc -Cell $valueCell -Texts @('') -StyleNames @('JD Signature Line')
+            Set-CellBox -Cell $valueCell -Color $colHairline -Width $wdLineWidth050pt
         }
-        # The gutter column has no grid: it is white space between two blocks,
-        # not a cell of either of them.
-        $gutterCell = $tblSign.Rows.Item($row).Cells.Item(3)
-        Set-CellParagraphs -Doc $doc -Cell $gutterCell -Texts @('') -StyleNames @('Normal')
-        foreach ($b in @($wdBorderTop, $wdBorderLeft, $wdBorderBottom, $wdBorderRight)) {
-            $gutterCell.Borders.Item($b).LineStyle = $wdLineStyleNone
-        }
-        $tblSign.Rows.Item($row).Height = 22
-        $tblSign.Rows.Item($row).HeightRule = $wdRowHeightAtLeast
     }
 
     # =====================================================================
@@ -813,23 +860,19 @@ try {
 
     function Set-JdFooter {
         param([object]$Doc, [object]$Footer)
-        # "Page  of " is laid down first, then the two fields are inserted from
-        # RIGHT to LEFT so that the earlier offset is still valid when it is used.
-        $Footer.Range.Text = 'Page  of '
+        # "Page | " is laid down first, then the field is inserted at a known
+        # offset from the start of the footer story.
+        $Footer.Range.Text = 'Page | '
         $start = $Footer.Range.Start
 
         $r = $Footer.Range.Duplicate
-        $r.SetRange($start + 9, $start + 9)
-        $Doc.Fields.Add($r, $wdFieldEmpty, 'NUMPAGES', $true) | Out-Null
-
-        $r = $Footer.Range.Duplicate
-        $r.SetRange($start + 5, $start + 5)
+        $r.SetRange($start + 7, $start + 7)
         $Doc.Fields.Add($r, $wdFieldEmpty, 'PAGE', $true) | Out-Null
 
         $Footer.Range.Font.Name = $FONT
-        $Footer.Range.Font.Size = 7.5
-        $Footer.Range.Font.Color = $colMuted
-        $Footer.Range.ParagraphFormat.Alignment = $wdAlignParagraphCenter
+        $Footer.Range.Font.Size = 8
+        $Footer.Range.Font.Color = $colNoteInk
+        $Footer.Range.ParagraphFormat.Alignment = $wdAlignParagraphRight
     }
     Set-JdFooter -Doc $doc -Footer $sec.Footers.Item($wdHeaderFooterPrimary)
 
@@ -847,10 +890,11 @@ try {
     $missing = @($requiredBookmarks | Where-Object { -not $doc.Bookmarks.Exists($_) })
     if ($missing.Count -gt 0) { throw "Template build produced no bookmark(s): $($missing -join ', ')" }
 
-    $requiredStyles = @('JD Band', 'JD Band Plain', 'JD Brand', 'JD Brand Sub', 'JD Body',
-                        'JD Field Label', 'JD Field Value', 'JD Panel Heading',
-                        'JD Category Heading', 'JD Bullet', 'JD Disclaimer', 'JD Consent',
-                        'JD Signature Label', 'JD Signature Line', 'JD Table Gap')
+    $requiredStyles = @('JD Band', 'JD Band Small', 'JD Band Plain', 'JD Brand', 'JD Brand Sub',
+                        'JD Body', 'JD Field Label', 'JD Field Value', 'JD Panel Heading',
+                        'JD Category Heading', 'JD Slot Blank', 'JD Bullet', 'JD Disclaimer',
+                        'JD Consent', 'JD Signature Label', 'JD Signature Line',
+                        'JD Table Gap', 'JD Tight Gap')
     foreach ($s in $requiredStyles) { $null = $doc.Styles.Item($s) }   # throws if absent
 
     # Is the bullet style genuinely producing a list? If the LinkedStyle did not

@@ -49,6 +49,12 @@ Public Const STYLE_CATEGORY_HEADING As String = "JD Category Heading"
 Public Const STYLE_BULLET           As String = "JD Bullet"
 Public Const STYLE_BODY             As String = "JD Body"
 
+' The style for a category slot the data does not reach - the trailing slot an
+' odd category count always leaves. It carries none of the panel decoration, so
+' the unused half of the last row is clean white space rather than an empty
+' bordered box with a brand-coloured bar across the top of it.
+Public Const STYLE_SLOT_BLANK       As String = "JD Slot Blank"
+
 ' Document variables written into the generated .docx. They travel with the file,
 ' so the pagination engine and the test harness can both read the facts the
 ' category engine discovered without being handed them as arguments.

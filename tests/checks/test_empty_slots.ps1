@@ -57,6 +57,17 @@ function Check-EmptySlots {
             $results += New-CheckResult -Check 'empty_slots' -Case "$($model.file): the empty slot is the last one" `
                 -Passed ($empty[0].Row -eq $lastRow.index -and $empty[0].CellIndex -eq $lastSlotCell) `
                 -Detail "empty slot is at row $($empty[0].Row), cell $($empty[0].CellIndex); last slot is row $($lastRow.index), cell $lastSlotCell"
+
+            # It also has to have SHED THE PANEL. A slot left on the category
+            # heading style still carries the panel wash and the brand-coloured
+            # bar above it, so the unused half of the last row would print as an
+            # empty box with a lid on it - tidy in the object model and wrong on
+            # the page.
+            $blankSlot = @($lastRow.slots | Where-Object { $_.cellIndex -eq $empty[0].CellIndex })
+            $blankStyle = if ($blankSlot.Count -gt 0) { [string]$blankSlot[0].styleName } else { '(not found)' }
+            $results += New-CheckResult -Check 'empty_slots' -Case "$($model.file): the empty slot is undecorated" `
+                -Passed ($blankStyle -eq 'JD Slot Blank') `
+                -Detail "empty slot uses the '$blankStyle' style"
         }
 
         # --- no phantom rows --------------------------------------------------

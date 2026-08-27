@@ -49,6 +49,13 @@ $wdDoNotSaveChanges    = 0
 $wdListNoNumbering     = 0
 
 $STYLE_CATEGORY_HEADING = 'JD Category Heading'
+
+# A slot the data did not reach is re-styled on the way out, so that the unused
+# half of the last row loses the panel wash and its brand-coloured top bar and
+# prints as clean white space. The harness has to know about both names or it
+# would see a seven-category document as having no empty slot at all - and would
+# then be unable to tell "correctly blanked" from "silently deleted".
+$STYLE_SLOT_BLANK       = 'JD Slot Blank'
 $BM_GRID                = 'bmCategoryGrid'
 $BM_DISCLAIMER          = 'bmDisclaimer'
 $BM_CONSENT             = 'bmEmployeeConsent'
@@ -145,7 +152,8 @@ try {
                         $cell = $row.Cells.Item($c)
                         $styleName = ''
                         try { $styleName = [string]$cell.Range.Paragraphs.Item(1).Style.NameLocal } catch { }
-                        if ($styleName -ne $STYLE_CATEGORY_HEADING) { continue }
+                        if ($styleName -ne $STYLE_CATEGORY_HEADING -and
+                            $styleName -ne $STYLE_SLOT_BLANK) { continue }
 
                         $paraCount = [int]$cell.Range.Paragraphs.Count
                         $headingRange = $cell.Range.Paragraphs.Item(1).Range
@@ -166,6 +174,7 @@ try {
 
                         $slots += [ordered]@{
                             cellIndex    = $c
+                            styleName    = $styleName
                             headingText  = $headingText
                             headingPage  = Get-PageOfRangeStart -Range $headingRange -PageProperty $wdActiveEndPageNumber
                             leadPage     = Get-PageOfRangeStart -Range $leadRange -PageProperty $wdActiveEndPageNumber

@@ -58,11 +58,21 @@ function Check-PaginationRules {
         $anchorStart = @($anchorRows | ForEach-Object { $_.startPage })
         $firstPage = if ($anchorStart.Count -gt 0) { ($anchorStart | Measure-Object -Minimum).Minimum } else { 0 }
 
+        # A row may begin on the page the previous one ended on, or on the very
+        # next page. It may NOT skip one.
+        #
+        # The distinction matters because anchor rows are allowed to break across
+        # pages: a row that could get even one line onto the previous page would
+        # have started there. So "starts on the next page" means the previous
+        # page was genuinely full, which is the page's fault and not the engine's.
+        # "Skips a page" has no such innocent explanation - it means a row was
+        # pushed and left a hole behind it, which is the defect this rule exists
+        # to catch.
         $gaps = @()
         for ($i = 1; $i -lt $anchorRows.Count; $i++) {
             $previousEnd = $anchorRows[$i - 1].endPage
             $thisStart = $anchorRows[$i].startPage
-            if ($thisStart -ne $previousEnd) {
+            if ($thisStart -lt $previousEnd -or $thisStart -gt ($previousEnd + 1)) {
                 $gaps += "row $($anchorRows[$i].index) starts on page $thisStart but row $($anchorRows[$i - 1].index) ended on page $previousEnd"
             }
         }

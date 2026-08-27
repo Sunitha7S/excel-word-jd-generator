@@ -21,11 +21,11 @@ $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Drawing
 
-# Square. The masthead already carries the company name as TEXT on the left, so
-# the picture opposite it is the emblem alone - repeating the words in both
-# halves of the same band is the sort of thing that makes a document look
-# assembled rather than designed.
-$width  = 186
+# Emblem plus wordmark, at roughly 10:3. That ratio is what balances the
+# masthead: the picture is scaled to 46.5pt tall, so it occupies about 155pt of
+# the 200pt column opposite the company name, and the band reads as two weighted
+# halves rather than as a line of text with a stamp next to it.
+$width  = 620
 $height = 186
 
 # Drawn dark-on-TRANSPARENT. The masthead is white, so the mark and the wordmark
@@ -82,6 +82,15 @@ try {
     $fmt.Alignment     = [System.Drawing.StringAlignment]::Center
     $fmt.LineAlignment = [System.Drawing.StringAlignment]::Center
     $g.DrawString('H', $markFont, $brushGlyph, [System.Drawing.RectangleF]$markRect, $fmt)
+
+    # --- the wordmark --------------------------------------------------------
+    $nameFont   = New-Object System.Drawing.Font('Calibri', 72, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $subFont    = New-Object System.Drawing.Font('Calibri', 32, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $brushName  = New-Object System.Drawing.SolidBrush($brand)
+    $brushMuted = New-Object System.Drawing.SolidBrush($muted)
+
+    $g.DrawString('HELVARA', $nameFont, $brushName, 196, 28)
+    $g.DrawString('G R O U P', $subFont, $brushMuted, 202, 110)
 
     $dir = Split-Path $OutputPath -Parent
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
