@@ -12,7 +12,7 @@
     a reader is concerned.
 
     BRANDING ON PAGE ONE ONLY is checked structurally rather than visually: the
-    brand band is the first table in the body, so it can only be on page one, and
+    masthead is the first table in the body, so it can only be on page one, and
     the Word header stories must be empty - because anything put there would
     repeat on every page.
 #>
@@ -29,7 +29,7 @@ function Check-DocumentIntegrity {
             -Detail "page count $($model.pageCount); pages with no body text: $(@($model.blankPages) -join ', ')"
 
         # --- branding ---------------------------------------------------------
-        $results += New-CheckResult -Check 'document_integrity' -Case "$($model.file): brand band on page 1" `
+        $results += New-CheckResult -Check 'document_integrity' -Case "$($model.file): masthead on page 1" `
             -Passed ($model.branding.firstTablePage -eq 1) `
             -Detail "the first body table is on page $($model.branding.firstTablePage)"
 

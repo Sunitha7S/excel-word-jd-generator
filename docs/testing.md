@@ -101,7 +101,7 @@ and one that threw would take the rest of the suite with it.
 | `test_empty_slots.ps1` | at most one empty slot, and only when the geometry requires it; it is the trailing one; no phantom rows; no stray bullets anywhere |
 | `test_disclaimer.ps1` | present, not empty, placeholder replaced, on the same page as the end of the last category, before the profile section |
 | `test_signature_section.ps1` | consent present with its wording; every approval row on one page; the closing block in the right order |
-| `test_document_integrity.ps1` | no blank pages; brand band on page one and nothing branded in the header stories; all four profile blocks filled; plausible overall length |
+| `test_document_integrity.ps1` | no blank pages; masthead on page one and nothing branded in the header stories; all four profile blocks filled; plausible overall length |
 
 Current state: **631 assertions across 16 documents, all passing.**
 
@@ -202,7 +202,7 @@ Structural checks cannot see the page. Render it:
 
 Then look at each document against this list:
 
-1. **Page 1** — brand band across the top, then title and reporting line, then
+1. **Page 1** — masthead across the top, then title and reporting line, then
    role purpose and role summary side by side, then the responsibility grid.
 2. **The grid** — two categories per row, numbered `01`, `02`, `03`… left to
    right and then down. No heading sitting alone at the foot of a page.
@@ -211,7 +211,7 @@ Then look at each document against this list:
    like headroom rather than an accident.
 4. **The disclaimer** — directly under the last category, never alone above a
    page break.
-5. **Page 2 (or 3)** — no brand band. Qualifications / Experience, then Skills /
+5. **Page 2 (or 3)** — no masthead. Qualifications / Experience, then Skills /
    Key Competencies, then consent, then the signature block.
 6. **The signature block** — all of it on one page, nothing split.
 7. **Odd category counts** — the trailing slot is genuinely blank: no bullet, no

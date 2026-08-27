@@ -22,8 +22,10 @@ The workbook and the template are committed, so a fresh clone is ready to use:
 1. Open `data\Demo_JD_Database.xlsm`.
 2. Excel will show a yellow security bar. Click **Enable Content** — the file
    contains the generator, and without macros there is nothing to run.
-3. Go to the **Job Descriptions** sheet and click anywhere in a job's row.
-4. Press **Generate JD for this row**.
+3. Go to the **Job Descriptions** sheet and click anywhere in the row for the
+   level you want to produce.
+4. Press **Generate JD**, at the top left of that sheet. (**Generate ALL JDs**,
+   beside it, does every row.)
 5. The document appears in `output\`.
 
 The **Start Here** sheet has the same instructions and a button that generates

@@ -60,12 +60,16 @@ $xlThin                        = 2
 $msoShapeRoundedRectangle      = 5
 $msoTrue                       = -1
 
+# The same palette the template uses (see build\Build-Template.ps1), so the
+# workbook an operator works in and the document it produces look like one
+# product rather than two.
 function ConvertTo-XlColor([int]$r, [int]$g, [int]$b) { return ($b * 65536) + ($g * 256) + $r }
-$colHeaderBg = ConvertTo-XlColor  31  41  51
+$colHeaderBg = ConvertTo-XlColor  36  51  58    # #24333A  heading row
 $colHeaderFg = ConvertTo-XlColor 255 255 255
-$colAccent   = ConvertTo-XlColor  15 118 110
-$colWash     = ConvertTo-XlColor 244 247 249
-$colInk      = ConvertTo-XlColor  31  41  51
+$colAccent   = ConvertTo-XlColor  47  90  99    # #2F5A63  brand
+$colWash     = ConvertTo-XlColor 234 241 242    # #EAF1F2  label wash
+$colInk      = ConvertTo-XlColor  36  51  58    # #24333A  body text
+$colMuted    = ConvertTo-XlColor 120 134 143    # #78868F  secondary text
 
 Assert-OfficeFree -ProcessName EXCEL -Force:$Force
 
@@ -199,14 +203,6 @@ try {
     $wsJobs.Range($wsJobs.Cells(1, 1), $wsJobs.Cells($jobsInfo.Rows, $jobsInfo.Cols)).AutoFilter() | Out-Null
     Freeze-TopRow -Excel $excel -Sheet $wsJobs
 
-    # ------------------------------------------------------------------
-    # Buttons, in a control strip to the RIGHT of the data so they never sit on
-    # top of a heading or a value.
-    # ------------------------------------------------------------------
-    $btnCol = $jobsInfo.Cols + 2
-    $wsJobs.Columns.Item($jobsInfo.Cols + 1).ColumnWidth = 3
-    $wsJobs.Columns.Item($btnCol).ColumnWidth = 34
-
     function Add-MacroButton {
         param([object]$Sheet, [double]$Left, [double]$Top, [double]$Width, [double]$Height,
               [string]$Caption, [string]$Macro, [int]$FillColor)
@@ -225,11 +221,37 @@ try {
         return $shp
     }
 
-    $btnLeft = $wsJobs.Cells(1, $btnCol).Left
-    Add-MacroButton -Sheet $wsJobs -Left $btnLeft -Top 6  -Width 190 -Height 32 `
-        -Caption 'Generate JD for this row' -Macro 'GenerateSelectedJD' -FillColor $colAccent | Out-Null
-    Add-MacroButton -Sheet $wsJobs -Left $btnLeft -Top 44 -Width 190 -Height 32 `
-        -Caption 'Generate ALL job descriptions' -Macro 'GenerateAllJDs' -FillColor $colHeaderBg | Out-Null
+    # ------------------------------------------------------------------
+    # THE CONTROL STRIP, TOP LEFT OF THE DATA SHEET
+    #
+    # This is where an operator expects to find it: the sheet they are already
+    # looking at, above the rows they are choosing between. The workflow is
+    #
+    #     click anywhere in the row for the level you want  ->  Generate JD
+    #
+    # so the button needs no dropdown of its own - the SELECTION is the input,
+    # and the row already carries the job level that decides the document's
+    # shape. GenerateSelectedJD reads ActiveCell.Row and refuses politely if the
+    # cursor is on the header row or on another sheet.
+    #
+    # A floating shape is used rather than a Forms control because a shape's
+    # fill, font and corner radius are all settable from the build script, so
+    # the workbook's look is reproducible from source like everything else.
+    #
+    # The headings stay in row 1 - modExcelReader locates every field by the text
+    # in row 1, and moving them would be a code change, not a cosmetic one.
+    # Instead row 1 is made tall enough to hold the buttons in its upper band
+    # with the heading text bottom-aligned underneath, so the control strip sits
+    # at the top left of the data without hiding a single column heading.
+    # ------------------------------------------------------------------
+    $xlBottom = -4107
+    $wsJobs.Rows.Item(1).RowHeight = 52
+    $wsJobs.Range($wsJobs.Cells(1, 1), $wsJobs.Cells(1, $jobsInfo.Cols)).VerticalAlignment = $xlBottom
+
+    Add-MacroButton -Sheet $wsJobs -Left 5 -Top 4 -Width 104 -Height 24 `
+        -Caption 'Generate JD' -Macro 'GenerateSelectedJD' -FillColor $colAccent | Out-Null
+    Add-MacroButton -Sheet $wsJobs -Left 115 -Top 4 -Width 132 -Height 24 `
+        -Caption 'Generate ALL JDs' -Macro 'GenerateAllJDs' -FillColor $colHeaderBg | Out-Null
 
     # ==================================================================
     # SHEET 2 - Level Config
@@ -249,7 +271,7 @@ try {
     $note.Value2 = 'Change a number in "Categories" and the generated documents change with it. ' +
                    'Add a row to add a level. No code change is needed for either.'
     $note.Font.Italic = $true
-    $note.Font.Color = ConvertTo-XlColor 82 96 109
+    $note.Font.Color = $colMuted
 
     # ==================================================================
     # SHEET 3 - Settings
@@ -277,11 +299,11 @@ try {
 
     $startLines = @(
         @{ text = 'Excel-Driven Job Description Generator';           size = 18; bold = $true;  color = $colHeaderBg },
-        @{ text = 'A demonstration workbook. All data in it is fictional.'; size = 10; bold = $false; color = 0x6D6052 },
+        @{ text = 'A demonstration workbook. All data in it is fictional.'; size = 10; bold = $false; color = $colMuted },
         @{ text = '';                                                  size = 10; bold = $false; color = $colInk },
         @{ text = 'How to generate a job description';                 size = 12; bold = $true;  color = $colAccent },
         @{ text = '1.  Open the "Job Descriptions" sheet and click anywhere in the row you want.'; size = 10; bold = $false; color = $colInk },
-        @{ text = '2.  Press the green "Generate JD for this row" button on that sheet.';          size = 10; bold = $false; color = $colInk },
+        @{ text = '2.  Press the green "Generate JD" button at the top left of that sheet.';       size = 10; bold = $false; color = $colInk },
         @{ text = '3.  The document appears in the folder named on the "Settings" sheet.';         size = 10; bold = $false; color = $colInk },
         @{ text = '';                                                  size = 10; bold = $false; color = $colInk },
         @{ text = 'How the document is shaped';                        size = 12; bold = $true;  color = $colAccent },

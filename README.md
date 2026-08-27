@@ -278,7 +278,7 @@ Windows, Word and Excel desktop (2016+), PowerShell 7. Nothing else.
 The workbook and template are committed, so a clone is ready to run:
 
 1. Open `data\Demo_JD_Database.xlsm` → **Enable Content**.
-2. **Job Descriptions** sheet → click in a row → **Generate JD for this row**.
+2. **Job Descriptions** sheet → click in the row you want → **Generate JD** (top left).
 3. The document appears in `output\`.
 
 To build from source (only needed if you change the code, data or design):
@@ -294,8 +294,11 @@ Details, configuration, and what to do when something goes wrong:
 
 ## Generating a job description
 
-**From the workbook.** Click any cell in the job's row, press the green button.
-Or use **Generate ALL job descriptions** on the *Start Here* sheet.
+**From the workbook.** The *Job Descriptions* sheet carries its own control strip
+at the top left: click any cell in the row for the level you want, then press
+**Generate JD**. The selection is the input — the row already names the job
+level, and the level decides how many responsibility categories the document
+gets. **Generate ALL JDs** sits next to it, and also on the *Start Here* sheet.
 
 **Headless**, from PowerShell or any COM caller:
 
@@ -313,9 +316,9 @@ honest.
 
 A generated L13 document, from `data/demo_jobs.csv`:
 
-![Page 1 — brand band, reporting line, role purpose and summary, four categories](docs/images/example-page1.png)
+![Page 1 — masthead, reporting line, role purpose and summary, four categories](docs/images/example-page1.png)
 
-**Page 1** — brand band; title and reporting line; role purpose and role summary
+**Page 1** — masthead; title and reporting line; role purpose and role summary
 side by side; the first four responsibility categories two-up.
 
 ![Page 2 — the remaining categories and the disclaimer](docs/images/example-page2.png)
@@ -326,7 +329,7 @@ of them. The overflow rule put them here; the disclaimer rule kept them together
 ![Page 3 — candidate profile, consent, signatures](docs/images/example-page3.png)
 
 **Page 3** — candidate profile, employee consent, and the approval block, whole.
-No brand band: it lives in the body of page one, not in a Word header, so it
+No masthead: it lives in the body of page one, not in a Word header, so it
 cannot repeat.
 
 ### An odd category count

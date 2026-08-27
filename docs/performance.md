@@ -31,24 +31,27 @@ Per document, medians over the 16-document batch:
 
 | Phase | Median | Min | Max | What it is |
 |---|---:|---:|---:|---|
-| `open` | 190 ms | 80 | 630 | opening the template read-only |
-| `saveas` | 250 ms | 160 | 300 | Save As the output file |
-| `fields` | 430 ms | 260 | 500 | writing 15 bookmarked fields |
-| `grid` | 1,500 ms | 1,020 | 2,230 | growing/shrinking the grid and filling every category |
-| `paginate` | 2,600 ms | 1,730 | 3,020 | the measured pagination pass |
-| `save` | 270 ms | 130 | 330 | final save and close |
-| **total** | **5,370 ms** | **3,540** | **6,130** | |
+| `open` | 110 ms | 98 | 586 | opening the template read-only |
+| `saveas` | 160 ms | 117 | 328 | Save As the output file |
+| `fields` | 450 ms | 371 | 785 | writing 15 bookmarked fields |
+| `grid` | 1,570 ms | 1,180 | 2,422 | growing/shrinking the grid and filling every category |
+| `paginate` | 2,150 ms | 1,906 | 3,293 | the measured pagination pass |
+| `save` | 140 ms | 121 | 332 | final save and close |
+| **total** | **4,920 ms** | **4,055** | **6,891** | |
 
-**Pagination is about half the cost, and it is unavoidable.** Every rule in the
+The maxima are all the same document — the maximum-content stress case, seven
+categories of ten long bullets each. That is what the spread between median and
+max is measuring: content, not variance.
+
+**Pagination is about 45% of the cost, and it is unavoidable.** Every rule in the
 engine is a question about the laid-out document, and every answer makes Word
 repaginate. That is the price of correctness on content nobody has written yet —
 the alternative, computing page positions from font metrics, is both far harder
 and wrong the moment a style changes.
 
 The whole batch of 16 documents takes **50-85 seconds**, depending on what else
-the machine is doing. The lower figure is from a run on an otherwise idle
-machine; the table above is from the busier session in which the A/B below was
-taken, so its absolute numbers are pessimistic. This spread is exactly why only
+the machine is doing, inside a test run that takes around 215 s end to end
+including the document inspection pass. This spread is exactly why only
 back-to-back comparisons are quoted as results.
 
 ---
@@ -70,7 +73,7 @@ Next para
 ```
 
 That is **one layout query per paragraph** — roughly 120 of them on a three-page
-job description, and around 400 on the five-page stress case. Each one makes Word
+job description, and around 400 on the longest stress case. Each one makes Word
 consult its layout.
 
 ### The fix
@@ -104,10 +107,18 @@ same 16 documents. **A** = per-paragraph scan, **B** = per-page scan:
 | `total`, median | 9,770 ms | 5,370 ms | **−45%** |
 | whole batch of 16 | 167 s | 83 s | **2.0× faster** |
 
-The worst case is the interesting column. Under A, the five-page stress document
+The worst case is the interesting column. Under A, the longest stress document
 spent nearly sixteen seconds in pagination — the per-paragraph cost compounding
 with the longest document. Under B it is indistinguishable from the others,
-because the work now depends on five pages rather than four hundred paragraphs.
+because the work now depends on a handful of pages rather than four hundred
+paragraphs.
+
+> These A/B figures were taken against an earlier, less dense revision of the
+> template, when that stress case ran to five pages rather than four. They are
+> quoted unchanged rather than re-scaled, because what makes them meaningful is
+> that A and B were measured back to back against *the same* template — and the
+> section above already says that absolute numbers from different sessions are
+> not comparable. The current per-phase medians are in the table further up.
 
 ---
 

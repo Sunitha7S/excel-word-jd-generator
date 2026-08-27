@@ -21,16 +21,22 @@ $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Drawing
 
-$width  = 900
-$height = 180
+# Square. The masthead already carries the company name as TEXT on the left, so
+# the picture opposite it is the emblem alone - repeating the words in both
+# halves of the same band is the sort of thing that makes a document look
+# assembled rather than designed.
+$width  = 186
+$height = 186
 
-# The logo sits on the dark brand band at the top of page one, so it is drawn
-# light-on-transparent. A white-backed PNG would print as a white rectangle
-# punched out of the band - which is exactly what the first version did.
-$ink    = [System.Drawing.Color]::FromArgb(31, 41, 51)      # #1F2933  the band itself
-$accent = [System.Drawing.Color]::FromArgb(20, 160, 148)    # brightened for a dark ground
+# Drawn dark-on-TRANSPARENT. The masthead is white, so the mark and the wordmark
+# are in the brand colours; a white-backed PNG would be invisible against it,
+# and an opaque background would show as a rectangle the moment the masthead
+# were ever tinted.
+$brand  = [System.Drawing.Color]::FromArgb(47, 90, 99)      # #2F5A63
+$accent = [System.Drawing.Color]::FromArgb(73, 131, 142)    # #49838E
 $paper  = [System.Drawing.Color]::FromArgb(255, 255, 255)
-$muted  = [System.Drawing.Color]::FromArgb(168, 182, 192)
+$muted  = [System.Drawing.Color]::FromArgb(120, 134, 143)
+$ink    = $brand
 
 $bmp = New-Object System.Drawing.Bitmap($width, $height)
 $g   = [System.Drawing.Graphics]::FromImage($bmp)
@@ -39,9 +45,9 @@ try {
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
     $g.Clear([System.Drawing.Color]::Transparent)
 
-    # --- the mark: a rounded square with a cut corner and an H --------------
-    $markSize = 150
-    $markRect = New-Object System.Drawing.Rectangle(10, 15, $markSize, $markSize)
+    # --- the mark: a rounded square with an accent wedge and an H -----------
+    $markSize = 166
+    $markRect = New-Object System.Drawing.Rectangle(10, 10, $markSize, $markSize)
 
     $path   = New-Object System.Drawing.Drawing2D.GraphicsPath
     $radius = 28
@@ -52,7 +58,7 @@ try {
     $path.AddArc($markRect.X, $markRect.Bottom - $d, $d, $d, 90, 90)
     $path.CloseFigure()
 
-    $brushMark = New-Object System.Drawing.SolidBrush($paper)
+    $brushMark = New-Object System.Drawing.SolidBrush($brand)
     $g.FillPath($brushMark, $path)
 
     # accent wedge across the lower third of the mark
@@ -70,21 +76,12 @@ try {
     $g.FillPolygon($wedge, $pts)
     $g.ResetClip()
 
-    $markFont  = New-Object System.Drawing.Font('Segoe UI', 76, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-    $brushGlyph = New-Object System.Drawing.SolidBrush($ink)
+    $markFont  = New-Object System.Drawing.Font('Calibri', 96, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $brushGlyph = New-Object System.Drawing.SolidBrush($paper)
     $fmt       = New-Object System.Drawing.StringFormat
     $fmt.Alignment     = [System.Drawing.StringAlignment]::Center
     $fmt.LineAlignment = [System.Drawing.StringAlignment]::Center
     $g.DrawString('H', $markFont, $brushGlyph, [System.Drawing.RectangleF]$markRect, $fmt)
-
-    # --- the wordmark --------------------------------------------------------
-    $nameFont = New-Object System.Drawing.Font('Segoe UI', 62, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-    $subFont  = New-Object System.Drawing.Font('Segoe UI', 30, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-    $brushName  = New-Object System.Drawing.SolidBrush($paper)
-    $brushMuted = New-Object System.Drawing.SolidBrush($muted)
-
-    $g.DrawString('HELVARA', $nameFont, $brushName, 182, 24)
-    $g.DrawString('G R O U P', $subFont, $brushMuted, 187, 100)
 
     $dir = Split-Path $OutputPath -Parent
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }

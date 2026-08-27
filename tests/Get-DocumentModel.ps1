@@ -265,7 +265,7 @@ try {
             }
 
             # ---------------------------------------------------------------
-            # The brand band. It is the first table in the BODY, which is what
+            # The masthead. It is the first table in the BODY, which is what
             # confines it to page one - so "is it on page 1 and nowhere else" is
             # answerable by asking which page the first table sits on, and
             # confirming the header stories are empty.

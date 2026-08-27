@@ -128,7 +128,7 @@ reduces the candidates and the loop terminates.
 A row holding more content than a whole page cannot travel whole however it is
 marked. Word moves it to a fresh page, finds it still does not fit, and splits it
 anyway — having thrown away the page above. Left alone this produces a run of
-half-empty pages; in one stress case it took a document from five pages to eight.
+half-empty pages; in one stress case it inflated a document by three pages.
 
 Such a row is recognised by **measurement, not by counting bullets**: after being
 told to travel whole it *still* starts on one page and ends on another. Only

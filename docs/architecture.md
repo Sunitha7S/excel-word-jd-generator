@@ -196,6 +196,16 @@ The rule that keeps them honest: **nothing below `RunBatch` may display
 anything.** Every message travels back on the `clsGenerationResult`. A `MsgBox`
 buried in a helper is what turns an automated suite into a hung process.
 
+**The selection is the input.** `GenerateSelectedJD` reads `ActiveCell.Row`, so
+the operator's workflow is *click the row you want, press Generate JD* — no
+dropdown to keep in step with the data, and no second place for the job level to
+be chosen wrongly. The row already names the level, and the level decides the
+shape of the document. The buttons live in a control strip at the top left of
+the **Job Descriptions** sheet, where the rows being chosen between are. Row 1
+is tall enough to hold them above the column headings, which stay in row 1 —
+`modExcelReader` locates every field by the text there, so moving the headings
+would be a code change rather than a cosmetic one.
+
 ### `modDiagnostics` — logging, timing, and honest error text
 
 VBA has no exceptions and no stack trace, so the project uses a convention:
