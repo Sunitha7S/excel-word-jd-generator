@@ -390,6 +390,12 @@ try {
     $wb.SaveAs($OutputPath, $xlOpenXMLWorkbookMacroEnabled)
     $wb.Close($false)
 
+    # Metadata is stamped on the CLOSED file, for the same reason as the
+    # template: Excel rewrites docProps on its own save. Only docProps is
+    # touched - vbaProject.bin and every worksheet part are copied verbatim.
+    Set-OoxmlProperties -Path $OutputPath -Title 'Job Description Database' `
+        -Subject $script:JdProjectName
+
     Write-Host "  jobs      : $($jobsInfo.Rows - 1) rows x $($jobsInfo.Cols) columns"
     Write-Host "  levels    : $($levelInfo.Rows - 1)"
     Write-Host "  settings  : $($settingsInfo.Rows - 1)"

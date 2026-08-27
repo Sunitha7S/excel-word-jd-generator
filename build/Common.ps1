@@ -156,3 +156,96 @@ function Get-RepoRoot {
     param([string]$ScriptRoot)
     return (Split-Path $ScriptRoot -Parent)
 }
+
+# ---------------------------------------------------------------------------
+# PROJECT IDENTITY
+#
+# One declaration, used by both build scripts, so the name in LICENSE, the name
+# on the built artefacts and the name in the documentation cannot drift apart.
+# ---------------------------------------------------------------------------
+$script:JdProjectName = 'Excel-Driven Job Description Generator'
+$script:JdProjectAuthor = 'Sunitha S'
+
+function Set-OoxmlProperties {
+    <#
+        Stamp a saved .docx / .xlsm with the project's own identity.
+
+        WHY THIS IS NEEDED
+        Word and Excel fill Author and Last author from whoever is signed in to
+        Office on the machine that ran the build. Those values are written into
+        docProps/core.xml and ship inside the committed artefact, so without
+        this step the file records the build machine rather than the project,
+        and changes identity every time somebody else rebuilds it.
+
+        WHY NOT THROUGH THE OBJECT MODEL
+        Document.BuiltInDocumentProperties is a PARAMETERIZED property backed by
+        the Office DSO type library. PowerShell 7 has no interop assembly for
+        it, so both $doc.BuiltInDocumentProperties('Author') and the .Item()
+        form fail with "Object reference not set to an instance of an object" -
+        and they fail at the point of USE, which makes it easy to write a
+        silently-guarded call that never actually sets anything.
+
+        An OOXML file is a zip. docProps/core.xml and docProps/app.xml are plain
+        XML inside it. Editing them directly is deterministic, needs no running
+        Office application, works identically for Word and Excel, and can be
+        verified by reading the file back. Every other part of the package -
+        including vbaProject.bin - is left untouched, because the archive is
+        opened in Update mode and only these two entries are rewritten.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [string]$Title = '',
+        [string]$Subject = ''
+    )
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+
+    $core = @{
+        'dc:creator'         = $script:JdProjectAuthor
+        'cp:lastModifiedBy'  = $script:JdProjectAuthor
+        'dc:title'           = $Title
+        'dc:subject'         = $Subject
+        'cp:keywords'        = ''
+        'dc:description'     = ''
+        'cp:category'        = ''
+    }
+    $app = @{
+        'Company' = $script:JdProjectName
+        'Manager' = ''
+    }
+
+    $zip = [System.IO.Compression.ZipFile]::Open($Path, [System.IO.Compression.ZipArchiveMode]::Update)
+    try {
+        foreach ($part in @(@{ name = 'docProps/core.xml'; map = $core },
+                            @{ name = 'docProps/app.xml';  map = $app })) {
+
+            $entry = $zip.GetEntry($part.name)
+            if ($null -eq $entry) { continue }
+
+            $reader = New-Object System.IO.StreamReader($entry.Open())
+            $xml = $reader.ReadToEnd()
+            $reader.Dispose()
+
+            foreach ($tag in $part.map.Keys) {
+                $value = [System.Security.SecurityElement]::Escape([string]$part.map[$tag])
+                $escapedTag = [regex]::Escape($tag)
+                if ($xml -match "<$escapedTag[ >]") {
+                    # Existing element, empty or not: <dc:creator/> and
+                    # <dc:creator>name</dc:creator> are both legal.
+                    $xml = $xml -replace "<$escapedTag(\s[^>]*)?/>", "<$tag>$value</$tag>"
+                    $xml = $xml -replace "<$escapedTag(\s[^>]*)?>.*?</$escapedTag>", "<$tag>$value</$tag>"
+                }
+            }
+
+            $stream = $entry.Open()
+            $stream.SetLength(0)
+            $writer = New-Object System.IO.StreamWriter($stream, (New-Object System.Text.UTF8Encoding($false)))
+            $writer.Write($xml)
+            $writer.Flush()
+            $writer.Dispose()
+        }
+    }
+    finally {
+        $zip.Dispose()
+    }
+}

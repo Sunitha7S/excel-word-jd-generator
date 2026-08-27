@@ -938,6 +938,11 @@ try {
     $tableCount = $doc.Tables.Count
     $doc.Close($wdDoNotSaveChanges)
 
+    # Metadata is stamped on the CLOSED file. Word would rewrite docProps on its
+    # own save, so the package has to be edited after Word has let go of it.
+    Set-OoxmlProperties -Path $OutputPath -Title 'Job Description Template' `
+        -Subject $script:JdProjectName
+
     Write-Host "  bookmarks : $($requiredBookmarks.Count)"
     Write-Host "  styles    : $($requiredStyles.Count)"
     Write-Host "  tables    : $tableCount"
