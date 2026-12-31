@@ -172,9 +172,8 @@ End Sub
 '
 ' The style is looked up as an OBJECT rather than passed as a string because a
 ' string is matched against the LOCALISED style name. On a German Word,
-' assigning the string "Normal" fails while the style object does not - and the
-' generator is meant to be defensible in a German interview, not merely in an
-' English one.
+' assigning the string "Normal" fails while the style object does not, so this
+' also works on a German Word install, not only an English one.
 '------------------------------------------------------------------------------
 Public Sub ApplyStyle(ByVal doc As Object, ByVal rng As Object, ByVal styleName As String)
     On Error Resume Next

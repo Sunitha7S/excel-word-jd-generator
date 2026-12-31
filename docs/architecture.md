@@ -244,8 +244,7 @@ without a build step — but a change to the generator shows up as a readable di
 never as a new binary blob, and `build/Build-All.ps1` settles any argument
 between a binary and its sources.
 
-This is also what makes the project reviewable. A reviewer can read every line
-that matters in a text editor.
+Every line that matters can be read in a text editor.
 
 ---
 
